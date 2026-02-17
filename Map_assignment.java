@@ -2,21 +2,21 @@ import java.util.*;
 
 public class Map_assignment {
     public static void main(String[] args) {
-        // 1. Create and Put
+        // 1. create and Put
         Map<String, Integer> map = new HashMap<>();
         map.put("Aida", 85);
         map.put("Azat", 92);
         map.put("Dana", 77);
         System.out.println("1. " + map + ", size=" + map.size());
 
-        // 2. Get and contains key
+        // 2. get and contains key
         System.out.println("2. Aida=" + map.get("Aida") + ", Mira=" + map.get("Mira"));
         System.out.println("   Mira exists? " + map.containsKey("Mira"));
 
-        // 3. Update
+        // 3. update
         System.out.println("3. Old Dana=" + map.put("Dana", 80) + ", new=" + map);
 
-        // 4. Remove
+        // 4. remove
         System.out.println("4. Removed Azat? " + (map.remove("Azat") != null));
         System.out.println("   Removed fake? " + (map.remove("xxx") != null));
 
