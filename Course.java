@@ -1,4 +1,163 @@
-public class Course {
+public class CampusLifeApp {
+
+    public static void main(String[] args) {
+
+        Course oop = new Course("OOP", "Dr. Lee", 6);
+        Course math = new Course("Discrete Math", "Dr. Smith", 3);
+
+        PlanItem[] items = new PlanItem[] {
+                new Assignment("Lab 2", oop, 3, 1),
+                new Assignment("Project", oop, 10, 5),
+                new ExamPreparation("Midterm Prep", math, 8, 2),
+                new ClubEvent("Chess Club Meeting", 0, 1)
+        };
+
+        System.out.println("=== ALL PLAN ITEMS ===");
+        for (PlanItem item : items) {
+            System.out.println(item + (item.isUrgent() ? "  <-- URGENT" : ""));
+        }
+
+        double remainingHours = 0;
+        for (PlanItem item : items) {
+            if (!item.isCompleted()) {
+                remainingHours += item.getEstimatedHours();
+            }
+        }
+
+        System.out.println("\nTotal remaining hours: " + remainingHours);
+
+        System.out.println("\n=== MARK ONE AS COMPLETED ===");
+        items[0].markCompleted();
+        System.out.println(items[0]);
+
+        remainingHours = 0;
+        for (PlanItem item : items) {
+            if (!item.isCompleted()) {
+                remainingHours += item.getEstimatedHours();
+            }
+        }
+
+        System.out.println("New remaining hours: " + remainingHours);
+    }
+}
+
+abstract class PlanItem {
+
+    protected String title;
+    protected int estimatedHours;
+    protected int daysUntil;
+    protected boolean completed;
+
+    public PlanItem(String title, int estimatedHours, int daysUntil) {
+        this.title = title;
+        this.estimatedHours = estimatedHours;
+        this.daysUntil = daysUntil;
+        this.completed = false;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public int getEstimatedHours() {
+        return estimatedHours;
+    }
+
+    public int getDaysUntil() {
+        return daysUntil;
+    }
+
+    public boolean isCompleted() {
+        return completed;
+    }
+
+    public void markCompleted() {
+        completed = true;
+    }
+
+    public boolean isUrgent() {
+        return daysUntil <= 2 && !completed;
+    }
+
+    public String toString() {
+        return getClass().getSimpleName() +
+                "{title='" + title +
+                "', estHours=" + estimatedHours +
+                ", dueIn=" + daysUntil +
+                ", completed=" + completed + "}";
+    }
+}
+
+class Assignment extends PlanItem {
+
+    private Course course;
+
+    public Assignment(String title, Course course, int estimatedHours, int daysUntil) {
+        super(title, estimatedHours, daysUntil);
+        this.course = course;
+    }
+
+    @Override
+    public boolean isUrgent() {
+        return super.isUrgent();
+    }
+
+    @Override
+    public String toString() {
+        return "Assignment{title='" + title +
+                "', course='" + course.getName() +
+                "', estHours=" + estimatedHours +
+                ", dueIn=" + daysUntil +
+                ", completed=" + completed + "}";
+    }
+}
+
+class ExamPreparation extends PlanItem {
+
+    private Course course;
+
+    public ExamPreparation(String title, Course course, int estimatedHours, int daysUntil) {
+        super(title, estimatedHours, daysUntil);
+        this.course = course;
+    }
+
+    @Override
+    public boolean isUrgent() {
+        // Экзамен считаем срочным раньше (≤3 дня)
+        return daysUntil <= 3 && !completed;
+    }
+
+    @Override
+    public String toString() {
+        return "ExamPrep{title='" + title +
+                "', course='" + course.getName() +
+                "', hours=" + estimatedHours +
+                ", examIn=" + daysUntil +
+                ", completed=" + completed + "}";
+    }
+}
+
+class ClubEvent extends PlanItem {
+
+    public ClubEvent(String title, int estimatedHours, int daysUntil) {
+        super(title, estimatedHours, daysUntil);
+    }
+
+    @Override
+    public boolean isUrgent() {
+        // Клубное событие срочно только если сегодня
+        return daysUntil == 0 && !completed;
+    }
+
+    @Override
+    public String toString() {
+        return "ClubEvent{title='" + title +
+                "', happensIn=" + daysUntil +
+                ", completed=" + completed + "}";
+    }
+}
+
+class Course {
     private String name;
     private String instructor;
     private int credits;
@@ -11,200 +170,5 @@ public class Course {
 
     public String getName() {
         return name;
-    }
-
-    public String getInstructor() {
-        return instructor;
-    }
-
-    public int getCredits() {
-        return credits;
-    }
-
-    public String toString() {
-        return "Course(name='" + name + "', instructor='" + instructor + "', credits=" + credits + ")";
-    }
-}
-
-class AssignmentTask {
-    private String title;
-    private Course course;
-    private int estimatedHours;
-    private int daysUntilDue;
-    private boolean completed;
-
-    public AssignmentTask(String title, Course course, int estimatedHours, int daysUntilDue) {
-        this.title = title;
-        this.course = course;
-        this.estimatedHours = estimatedHours;
-        this.daysUntilDue = daysUntilDue;
-        this.completed = false;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public Course getCourse() {
-        return course;
-    }
-
-    public int getEstimatedHours() {
-        return estimatedHours;
-    }
-
-    public int getDaysUntilDue() {
-        return daysUntilDue;
-    }
-
-    public boolean isCompleted() {
-        return completed;
-    }
-
-    public void markCompleted() {
-        this.completed = true;
-    }
-
-    public boolean isUrgent() {
-        return daysUntilDue <= 2 && !completed;
-    }
-
-    public String toString() {
-        return "AssignmentTask(title='" + title + "', course='" + course.getName() +
-                "', estHours=" + estimatedHours + ", dueIn=" + daysUntilDue +
-                ", completed=" + completed + ")";
-    }
-}
-
-class StudySession {
-    private Course course;
-    private int minutes;
-
-    public StudySession(Course course, int minutes) {
-        this.course = course;
-        this.minutes = minutes;
-    }
-
-    public Course getCourse() {
-        return course;
-    }
-
-    public int getMinutes() {
-        return minutes;
-    }
-
-    public double hours() {
-        return minutes / 60.0;
-    }
-
-    public String toString() {
-        return "StudySession(course='" + course.getName() + "', minutes=" + minutes + ")";
-    }
-}
-
-class CampusLifeApp {
-    public static void main(String[] args) {
-        Course OOP = new Course("OOP", "Mr. OOP", 6);
-        Course discreteMath = new Course("Discrete Math", "Ms. BallerinoCappuccino", 3);
-        Course English = new Course("English", "Mr. Skibidi", 3);
-        Course[] courses = {OOP, discreteMath, English};
-
-        AssignmentTask[] assignments = {
-                new AssignmentTask("Lab 2", OOP, 3, 1),
-                new AssignmentTask("Final Project", OOP, 10, 5),
-                new AssignmentTask("Homework 3", discreteMath, 4, 0),
-                new AssignmentTask("Proof Assignment", discreteMath, 5, 2),
-                new AssignmentTask("HW 1", English, 6, 3),
-                new AssignmentTask("Group project", English, 2, 1)
-        };
-
-        StudySession[] sessions = {
-                new StudySession(OOP, 90),
-                new StudySession(OOP, 120),
-                new StudySession(discreteMath, 60),
-                new StudySession(discreteMath, 75),
-                new StudySession(English, 45)
-        };
-
-        System.out.println("===========================================");
-        System.out.println("Продолжительность сессий");
-        for (Course c : courses) {
-            System.out.println(c);
-        }
-
-        System.out.println("\n===========================================");
-        System.out.println("Все задания (Срочные отмечены *)");
-        for (AssignmentTask a : assignments) {
-            System.out.print(a);
-            if (a.isUrgent()) {
-                System.out.print(" ← * срочно! (осталось " + a.getDaysUntilDue() + " дн.)");
-            }
-            System.out.println();
-        }
-
-        System.out.println("\n===========================================");
-        System.out.println("Количество часов для невыполненных заданий");
-        int totalHoursRemaining = 0;
-        for (AssignmentTask a : assignments) {
-            if (!a.isCompleted()) {
-                totalHoursRemaining += a.getEstimatedHours();
-            }
-        }
-        System.out.println("Всего осталось часов: " + totalHoursRemaining);
-
-        System.out.println("\n===========================================");
-        System.out.println("Общее время изучения для каждого курса");
-        for (Course c : courses) {
-            double totalHours = 0;
-            for (StudySession s : sessions) {
-                if (s.getCourse() == c) {
-                    totalHours += s.hours();
-                }
-            }
-            System.out.printf("%-15s: %.1f часов\n", c.getName(), totalHours);
-        }
-
-        System.out.println("\n===========================================");
-        System.out.println("Отмечаем выполненные задания");
-        AssignmentTask toComplete = assignments[2];
-        System.out.println("До отметки: " + toComplete.getTitle() + " (" + toComplete.getEstimatedHours() + " часов)");
-        toComplete.markCompleted();
-        System.out.println("После отметки: задание выполнено");
-
-        System.out.println("\n===========================================");
-        System.out.println("Пересчет оставшихся часов");
-        int newTotalHoursRemaining = 0;
-        for (AssignmentTask a : assignments) {
-            if (!a.isCompleted()) {
-                newTotalHoursRemaining += a.getEstimatedHours();
-            }
-        }
-        System.out.println("Было часов: " + totalHoursRemaining);
-        System.out.println("Стало часов: " + newTotalHoursRemaining);
-        System.out.println("Сэкономлено: " + (totalHoursRemaining - newTotalHoursRemaining) + " часов");
-
-        System.out.println("\n===========================================");
-        System.out.println("ИТОГОВАЯ ИНФОРМАЦИЯ");
-        System.out.println("Всего курсов: " + courses.length);
-        System.out.println("Всего заданий: " + assignments.length);
-        System.out.println("Выполненных заданий: " + countCompleted(assignments));
-        System.out.println("Срочных заданий осталось: " + countUrgent(assignments));
-        System.out.println("Всего учебных сессий: " + sessions.length);
-    }
-
-    private static int countCompleted(AssignmentTask[] assignments) {
-        int count = 0;
-        for (AssignmentTask a : assignments) {
-            if (a.isCompleted()) count++;
-        }
-        return count;
-    }
-
-    private static int countUrgent(AssignmentTask[] assignments) {
-        int count = 0;
-        for (AssignmentTask a : assignments) {
-            if (a.isUrgent()) count++;
-        }
-        return count;
     }
 }
